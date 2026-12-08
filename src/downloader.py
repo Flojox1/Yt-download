@@ -45,10 +45,10 @@ class YouTubeDownloader:
     ) -> dict[str, Any]:
         if format_type not in {"video", "audio"}:
             raise ValueError("Format must be video or audio.")
-        if output_format not in {"mp4", "mp3", "m4a"}:
-            raise ValueError("Output must be mp4, mp3, or m4a.")
         if format_type == "video" and output_format != "mp4":
             raise ValueError("Video output supports MP4 only.")
+        if format_type == "audio" and output_format not in {"mp3", "m4a"}:
+            raise ValueError("Audio output must be MP3 or M4A.")
         qualities = self.AUDIO_QUALITIES if format_type == "audio" else self.VIDEO_QUALITIES
         if quality not in qualities:
             raise ValueError("Unsupported quality for selected format.")
@@ -86,7 +86,7 @@ class YouTubeDownloader:
     @staticmethod
     def _check_url(url: str) -> None:
         if not validate_url(url):
-            raise ValueError("Only HTTP(S) URLs on an exact YouTube hostname are accepted.")
+            raise ValueError("Only HTTPS URLs on an exact YouTube hostname are accepted.")
 
     def download_single(self, url: str, format_type: str = "video",
                         quality: str = "best", output_format: str = "mp4") -> bool:
