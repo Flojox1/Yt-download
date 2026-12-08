@@ -11,7 +11,7 @@ YOUTUBE_HOSTS = frozenset({
 
 
 def validate_url(url: str) -> bool:
-    """Accept only HTTP(S) URLs on exact YouTube hostnames."""
+    """Accept only HTTPS URLs on exact YouTube hostnames."""
     if not isinstance(url, str) or not url or url != url.strip():
         return False
     if any(ord(char) < 32 or char.isspace() for char in url):
@@ -21,8 +21,13 @@ def validate_url(url: str) -> bool:
         hostname = (parsed.hostname or "").rstrip(".").lower()
         if parsed.username is not None or parsed.password is not None:
             return False
-        _ = parsed.port  # Force validation of malformed ports.
-        return parsed.scheme.lower() in {"http", "https"} and hostname in YOUTUBE_HOSTS and bool(parsed.path)
+        port = parsed.port
+        return (
+            parsed.scheme.lower() == "https"
+            and hostname in YOUTUBE_HOSTS
+            and port in (None, 443)
+            and parsed.path not in ("", "/")
+        )
     except ValueError:
         return False
 
