@@ -32,6 +32,43 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def interactive_mode(downloader: YouTubeDownloader, args: argparse.Namespace) -> int:
+    """Interactive mode; every entered URL is validated before use."""
+    print("yt-download interactive mode. Type 'quit' to exit.")
+    while True:
+        try:
+            url = input("YouTube URL: ").strip()
+        except EOFError:
+            print()
+            return 0
+        if url.lower() in {"quit", "exit", "q"}:
+            return 0
+        if not url:
+            continue
+        if not validate_url(url):
+            print(f"{Fore.RED}Rejected: enter a valid HTTPS YouTube URL.")
+            continue
+        print("1. Download video/audio")
+        print("2. Download playlist")
+        print("3. Show metadata")
+        print("4. Enter another URL")
+        choice = input("Choice [1-4]: ").strip()
+        if choice == "1":
+            downloader.download_single(url, args.format, args.quality, args.output)
+        elif choice == "2":
+            downloader.download_playlist(url, args.format, args.quality, args.output)
+        elif choice == "3":
+            info = downloader.get_video_info(url)
+            if info:
+                print(f"Title: {info['title']}")
+                print(f"Duration: {format_duration(info['duration'])}")
+                print(f"Uploader: {info['uploader']}")
+                print(f"Views: {format_views(info['view_count'])}")
+                print(f"Upload date: {info['upload_date']}")
+        elif choice != "4":
+            print("Invalid choice. Select 1-4.")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.format == "video" and args.quality.endswith("k"):
@@ -56,8 +93,7 @@ def main(argv: list[str] | None = None) -> int:
             result = downloader.bulk_download(urls, args.format, args.quality, args.output)
             return 0 if result["failed"] == 0 else 1
         if not args.url:
-            print("Provide a YouTube URL or use --bulk FILE.")
-            return 2
+            return interactive_mode(downloader, args)
         if not validate_url(args.url):
             print(f"{Fore.RED}Rejected: URL is not on an allowed YouTube hostname.")
             return 2
