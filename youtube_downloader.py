@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 
 from colorama import Fore, init
+
 from src.downloader import YouTubeDownloader
 from src.utils import format_duration, format_views, load_urls_from_file, validate_url
 
@@ -87,4 +88,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except KeyboardInterrupt:
         print("\nInterrupted.")
-        raise SystemExit(130)
+        raise SystemExit(130) from None
