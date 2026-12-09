@@ -28,6 +28,14 @@ class DownloaderSafetyTests(unittest.TestCase):
         self.assertFalse(options["overwrites"])
         self.assertTrue(options["restrictfilenames"])
 
+    def test_playlist_start_index_sets_playlist_items(self):
+        options = self.downloader.get_ydl_opts(playlist=True, start_index=12)
+        self.assertEqual(options["playlist_items"], "12:")
+
+    def test_rejects_invalid_playlist_start_index(self):
+        with self.assertRaises(ValueError):
+            self.downloader.get_ydl_opts(playlist=True, start_index=0)
+
     def test_rejects_unsupported_format_combinations(self):
         with self.assertRaises(ValueError):
             self.downloader.get_ydl_opts("video", "best", "mp3")
