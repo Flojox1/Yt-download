@@ -42,7 +42,10 @@ class YouTubeDownloader:
     def get_ydl_opts(
         self, format_type: str = "video", quality: str = "best",
         output_format: str = "mp4", *, playlist: bool = False,
+        start_index: int = 1,
     ) -> dict[str, Any]:
+        if not isinstance(start_index, int) or start_index < 1:
+            raise ValueError("Playlist start index must be a positive integer.")
         if format_type not in {"video", "audio"}:
             raise ValueError("Format must be video or audio.")
         if format_type == "video" and output_format != "mp4":
@@ -75,6 +78,8 @@ class YouTubeDownloader:
             "cookiefile": None,
             "cookiesfrombrowser": None,
         }
+        if playlist and start_index > 1:
+            opts["playlist_items"] = f"{start_index}:"
         if format_type == "audio":
             opts["postprocessors"] = [{
                 "key": "FFmpegExtractAudio",
@@ -101,10 +106,13 @@ class YouTubeDownloader:
             return False
 
     def download_playlist(self, url: str, format_type: str = "video",
-                          quality: str = "best", output_format: str = "mp4") -> dict[str, Any]:
+                          quality: str = "best", output_format: str = "mp4",
+                          start_index: int = 1) -> dict[str, Any]:
         try:
             self._check_url(url)
-            opts = self.get_ydl_opts(format_type, quality, output_format, playlist=True)
+            opts = self.get_ydl_opts(
+                format_type, quality, output_format, playlist=True, start_index=start_index
+            )
             with yt_dlp.YoutubeDL(opts) as ydl:
                 code = ydl.download([url])
             return {"success": code == 0}
