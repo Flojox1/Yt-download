@@ -26,6 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-o", "--output", choices=("mp4", "mp3", "m4a"), default="mp4")
     parser.add_argument("-d", "--dir", default="downloads", help="Download directory")
     parser.add_argument("-p", "--playlist", action="store_true")
+    parser.add_argument("--start-index", type=int, default=1,
+                        help="1-based playlist video number to start from")
     parser.add_argument("-b", "--bulk", help="Text file with one YouTube URL per line")
     parser.add_argument("-i", "--info", action="store_true", help="Metadata only")
     parser.add_argument("--version", action="version", version="yt-download 2.0.0")
@@ -56,7 +58,17 @@ def interactive_mode(downloader: YouTubeDownloader, args: argparse.Namespace) ->
         if choice == "1":
             downloader.download_single(url, args.format, args.quality, args.output)
         elif choice == "2":
-            downloader.download_playlist(url, args.format, args.quality, args.output)
+            raw_start = input("Start from which video number? [1]: ").strip()
+            try:
+                start_index = int(raw_start) if raw_start else 1
+                if start_index < 1:
+                    raise ValueError
+            except ValueError:
+                print(f"{Fore.RED}Enter a positive video number.")
+                continue
+            downloader.download_playlist(
+                url, args.format, args.quality, args.output, start_index=start_index
+            )
         elif choice == "3":
             info = downloader.get_video_info(url)
             if info:
@@ -71,6 +83,12 @@ def interactive_mode(downloader: YouTubeDownloader, args: argparse.Namespace) ->
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.start_index < 1:
+        print(f"{Fore.RED}--start-index must be at least 1.")
+        return 2
+    if args.start_index != 1 and not args.playlist:
+        print(f"{Fore.RED}--start-index can only be used with --playlist.")
+        return 2
     if args.format == "video" and args.quality.endswith("k"):
         print(f"{Fore.RED}Audio bitrates require --format audio.")
         return 2
@@ -109,7 +127,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.playlist:
             return 0 if downloader.download_playlist(
-                args.url, args.format, args.quality, args.output
+                args.url, args.format, args.quality, args.output,
+                start_index=args.start_index,
             ).get("success") else 1
         return 0 if downloader.download_single(
             args.url, args.format, args.quality, args.output
