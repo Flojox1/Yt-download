@@ -38,8 +38,11 @@ python youtube_downloader.py "https://youtu.be/VIDEO_ID" --quality 720p
 # Audio extraction (FFmpeg required)
 python youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --format audio --output mp3
 
-# Playlist
+# Playlist from the beginning
 python youtube_downloader.py "https://www.youtube.com/playlist?list=PLAYLIST_ID" --playlist
+
+# Start at playlist video 35 (1-based position)
+python youtube_downloader.py "https://www.youtube.com/playlist?list=PLAYLIST_ID" --playlist --start-index 35
 
 # Metadata only
 python youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --info
