@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import os
 from typing import Any
 
 import yt_dlp
@@ -57,11 +56,6 @@ class YouTubeDownloader:
         if quality not in qualities:
             raise ValueError("Unsupported quality for selected format.")
 
-        # Prefer a Render Secret File for the user's own YouTube session cookies.
-        # Cookie contents are never copied into source control or logs.
-        cookie_path = Path(os.environ.get("YOUTUBE_COOKIES_FILE", "/etc/secrets/youtube_cookies.txt"))
-        cookie_file = str(cookie_path) if cookie_path.is_file() else None
-
         opts: dict[str, Any] = {
             "format": qualities[quality],
             "outtmpl": str(self.output_dir / "%(title).180B [%(id)s].%(ext)s"),
@@ -81,7 +75,7 @@ class YouTubeDownloader:
             "writesubtitles": False,
             "writeautomaticsub": False,
             "usenetrc": False,
-            "cookiefile": cookie_file,
+            "cookiefile": None,
             "cookiesfrombrowser": None,
         }
         if playlist and start_index > 1:
@@ -144,11 +138,10 @@ class YouTubeDownloader:
     def get_video_info(self, url: str) -> dict[str, Any] | None:
         try:
             self._check_url(url)
-            cookie_path = Path(os.environ.get("YOUTUBE_COOKIES_FILE", "/etc/secrets/youtube_cookies.txt"))
             opts = {
                 "quiet": True, "no_warnings": True, "noplaylist": True,
                 "cachedir": False, "socket_timeout": 20, "retries": 2,
-                "usenetrc": False, "cookiefile": str(cookie_path) if cookie_path.is_file() else None, "cookiesfrombrowser": None,
+                "usenetrc": False, "cookiefile": None, "cookiesfrombrowser": None,
             }
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=False)
