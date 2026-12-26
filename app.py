@@ -53,7 +53,7 @@ def _remove_directory(path: str) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root() -> dict[str, str]:
     return {
         "service": "yt-download API",
@@ -63,7 +63,7 @@ def root() -> dict[str, str]:
     }
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
